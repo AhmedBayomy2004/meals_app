@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meals_app/models/meal.dart';
-import 'package:meals_app/screens/tab_screen.dart';
+import 'package:meals_app/providers/favorites_provider.dart';
 
-class MealDetailsScreen extends StatelessWidget {
-  const MealDetailsScreen({
-    super.key,
-    required this.meal,
-    required this.addToFavorite,
-  });
+class MealDetailsScreen extends ConsumerWidget {
+  const MealDetailsScreen({super.key, required this.meal});
   final Meal meal;
-  final void Function(Meal meal) addToFavorite;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final favoriteMeals = ref.watch(favoriteProvider);
+    final bool isExist = favoriteMeals.contains(meal);
     return Scaffold(
       appBar: AppBar(
         title: Text(meal.title),
-        actions: [FavoriteStar(addToFavorite: addToFavorite, meal: meal)],
+        actions: [
+          IconButton(
+            onPressed: () {
+              ref.read(favoriteProvider.notifier).toggleFavoriteStatus(meal);
+            },
+            icon:
+                isExist
+                    ? Icon(Icons.star, color: Colors.amber)
+                    : Icon(Icons.star),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -68,35 +76,6 @@ class MealDetailsScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class FavoriteStar extends StatefulWidget {
-  const FavoriteStar({
-    super.key,
-    required this.addToFavorite,
-    required this.meal,
-  });
-
-  final void Function(Meal meal) addToFavorite;
-  final Meal meal;
-
-  @override
-  State<FavoriteStar> createState() => _FavoriteStarState();
-}
-
-class _FavoriteStarState extends State<FavoriteStar> {
-  @override
-  Widget build(BuildContext context) {
-    bool isExist = favorites.contains(widget.meal);
-    return IconButton(
-      onPressed: () {
-        setState(() {
-          widget.addToFavorite(widget.meal);
-        });
-      },
-      icon: isExist ? Icon(Icons.star, color: Colors.amber) : Icon(Icons.star),
     );
   }
 }

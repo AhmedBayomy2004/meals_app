@@ -1,50 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:meals_app/data/dummy_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meals_app/providers/favorites_provider.dart';
+import 'package:meals_app/providers/filters_provider.dart';
 import 'package:meals_app/widgets/main_drawer.dart';
-import 'package:meals_app/models/meal.dart';
+
 import 'package:meals_app/screens/categories_screen.dart';
 import 'package:meals_app/screens/filters_screen.dart';
 import 'package:meals_app/screens/meals_screen.dart';
 
-List<Meal> favorites = [];
-Map<Filter, bool> filters = {
-  Filter.glutonFree: false,
-  Filter.lactoseFree: false,
-  Filter.vegetarian: false,
-  Filter.vegan: false,
-};
-
-class TabScreen extends StatefulWidget {
+class TabScreen extends ConsumerStatefulWidget {
   const TabScreen({super.key});
 
   @override
-  State<TabScreen> createState() => _TabScreenState();
+  ConsumerState<TabScreen> createState() => _TabScreenState();
 }
 
-class _TabScreenState extends State<TabScreen> {
+class _TabScreenState extends ConsumerState<TabScreen> {
   int currentIndex = 0;
   String title = 'Pick your category';
 
   Widget? content;
-  void addToFavorites(Meal meal) {
-    bool isExist = favorites.contains(meal);
-    setState(() {
-      if (isExist) {
-        favorites.remove(meal);
-      } else {
-        favorites.add(meal);
-      }
-    });
-  }
 
-  void _onSelectScreen(String identifier) async {
+  void _onSelectScreen(String identifier) {
     Navigator.of(context).pop();
     if (identifier == 'filters') {
-      filters =
-          (await Navigator.of(context).push<Map<Filter, bool>>(
-            MaterialPageRoute(builder: (ctx) => const FiltersScreen()),
-          ))!;
-      setState(() {});
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (ctx) => const FiltersScreen()));
     }
   }
 
@@ -52,29 +34,13 @@ class _TabScreenState extends State<TabScreen> {
   Widget build(BuildContext context) {
     if (currentIndex == 1) {
       title = 'Favorites';
-      content = MealsScreen(meals: favorites, addToFavorite: addToFavorites);
+      final favorites = ref.watch(favoriteProvider);
+      content = MealsScreen(meals: favorites);
     } else {
       title = 'Pick your category';
-      final filteredMeals =
-          dummyMeals.where((meal) {
-            if (filters[Filter.glutonFree]! && !meal.isGlutenFree) {
-              return false;
-            }
-            if (filters[Filter.lactoseFree]! && !meal.isLactoseFree) {
-              return false;
-            }
-            if (filters[Filter.vegan]! && !meal.isVegan) {
-              return false;
-            }
-            if (filters[Filter.vegetarian]! && !meal.isVegetarian) {
-              return false;
-            }
-            return true;
-          }).toList();
-      content = CategoriesScreen(
-        addToFavorite: addToFavorites,
-        meals: filteredMeals,
-      );
+      final filteredMeals = ref.watch(filteredMealsProvider);
+
+      content = CategoriesScreen(meals: filteredMeals);
     }
     return Scaffold(
       drawer: MainDrawer(onSelectScreen: _onSelectScreen),

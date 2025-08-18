@@ -7,10 +7,10 @@ import 'package:meals_app/widgets/category_grid_item.dart';
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({
     super.key,
-    required this.addToFavorite,
+    
     required this.meals,
   });
-  final void Function(Meal meal) addToFavorite;
+  
   final List<Meal> meals;
 
   @override
@@ -41,7 +41,7 @@ class CategoriesScreen extends StatelessWidget {
                                         meal.categories.contains(category.id),
                                   )
                                   .toList(),
-                          addToFavorite: addToFavorite,
+                          
                         ),
                   ),
                 );

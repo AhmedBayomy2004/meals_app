@@ -7,11 +7,11 @@ class MealsScreen extends StatelessWidget {
     super.key,
     this.title,
     required this.meals,
-    required this.addToFavorite,
+    
   });
   final String? title;
   final List<Meal> meals;
-  final void Function(Meal meal) addToFavorite;
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class MealsScreen extends StatelessWidget {
                 itemBuilder:
                     (context, index) => MealItem(
                       meal: meals[index],
-                      addToFavorite: addToFavorite,
+                      
                     ),
               ),
     );
