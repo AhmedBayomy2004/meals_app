@@ -19,21 +19,37 @@ class MealDetailsScreen extends ConsumerWidget {
             onPressed: () {
               ref.read(favoriteProvider.notifier).toggleFavoriteStatus(meal);
             },
-            icon:
-                isExist
-                    ? Icon(Icons.star, color: Colors.amber)
-                    : Icon(Icons.star),
+            icon: AnimatedSwitcher(
+              duration: Duration(milliseconds: 100),
+              transitionBuilder: (child, animation) {
+                return RotationTransition(
+                  turns: Tween<double>(begin: 0.9, end: 1).animate(animation),
+                  child: child,
+                );
+              },
+              child:
+                  isExist
+                      ? Icon(
+                        Icons.star,
+                        color: Colors.amber,
+                        key: ValueKey(isExist),
+                      )
+                      : Icon(Icons.star, key: ValueKey(isExist)),
+            ),
           ),
         ],
       ),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Image.network(
-              meal.imageUrl,
-              height: 300,
-              width: double.infinity,
-              fit: BoxFit.cover,
+            Hero(
+              tag: meal.id,
+              child: Image.network(
+                meal.imageUrl,
+                height: 300,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
             ),
             SizedBox(height: 12),
             Text(
